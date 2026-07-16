@@ -1,0 +1,93 @@
+{
+  "app": {
+    "title": "Image Cropper",
+    "tagline": "Crop, resize, compress & convert — entirely in your browser",
+    "privacy": "Your images never leave this device. All processing is client-side.",
+    "github": "GitHub"
+  },
+  "header": {
+    "language": "Language",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System"
+  },
+  "upload": {
+    "title": "Drop an image here",
+    "subtitle": "or click to browse",
+    "formats": "JPEG · PNG · WebP · AVIF · GIF · BMP · ICO",
+    "browse": "Choose file"
+  },
+  "tools": {
+    "crop": "Crop",
+    "resize": "Resize",
+    "compress": "Compress",
+    "convert": "Convert"
+  },
+  "crop": {
+    "aspect": "Aspect ratio",
+    "free": "Free",
+    "custom": "Custom",
+    "rotate": "Rotate",
+    "rotateLeft": "Rotate left 90°",
+    "rotateRight": "Rotate right 90°",
+    "angle": "Angle",
+    "flipH": "Flip horizontal",
+    "flipV": "Flip vertical",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "reset": "Reset crop",
+    "fillMode": "Expanded area fill",
+    "transparent": "Transparent",
+    "solid": "Solid color",
+    "fillColor": "Fill color",
+    "apply": "Apply crop",
+    "hint": "Zoom out to crop larger than the original image. Outside areas use the fill mode.",
+    "shortcuts": "Shortcuts: R rotate · H / V flip"
+  },
+  "resize": {
+    "width": "Width",
+    "height": "Height",
+    "lock": "Lock aspect ratio",
+    "percent": "Scale %",
+    "presets": "Presets",
+    "apply": "Apply resize",
+    "original": "Original"
+  },
+  "compress": {
+    "quality": "Quality",
+    "targetSize": "Target size (KB, optional)",
+    "estimated": "Estimated size",
+    "format": "Output format",
+    "apply": "Apply compress",
+    "hint": "Lower quality reduces file size. Target size uses automatic quality search."
+  },
+  "convert": {
+    "format": "Format",
+    "quality": "Quality",
+    "alphaWarning": "This format does not support transparency. Transparent pixels will use the fill color.",
+    "download": "Download",
+    "hint": "Choose a format and download. GIF is static (single frame)."
+  },
+  "actions": {
+    "download": "Download",
+    "undo": "Undo",
+    "reset": "Reset to original",
+    "newFile": "New image",
+    "busy": "Working…",
+    "loading": "Loading image…",
+    "applying": "Applying…",
+    "encoding": "Encoding…"
+  },
+  "meta": {
+    "dimensions": "{{w}} × {{h}} px",
+    "size": "Size: {{size}}",
+    "format": "Format: {{format}}",
+    "megapixelWarn": "Large image ({{mp}} MP). Editing still works; performance may drop on low-end devices."
+  },
+  "errors": {
+    "LOAD_FAILED": "Could not load this image. Try another file or format.",
+    "APPLY_FAILED": "Could not apply changes.",
+    "ENCODE_FAILED": "Could not encode the image.",
+    "NOT_AN_IMAGE": "Please select a valid image file."
+  }
+}

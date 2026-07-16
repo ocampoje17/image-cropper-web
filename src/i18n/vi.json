@@ -1,0 +1,93 @@
+{
+  "app": {
+    "title": "Image Cropper",
+    "tagline": "Crop, resize, nén & chuyển định dạng — hoàn toàn trên trình duyệt",
+    "privacy": "Ảnh của bạn không rời thiết bị. Mọi xử lý diễn ra phía client.",
+    "github": "GitHub"
+  },
+  "header": {
+    "language": "Ngôn ngữ",
+    "themeLight": "Sáng",
+    "themeDark": "Tối",
+    "themeSystem": "Hệ thống"
+  },
+  "upload": {
+    "title": "Kéo thả ảnh vào đây",
+    "subtitle": "hoặc bấm để chọn file",
+    "formats": "JPEG · PNG · WebP · AVIF · GIF · BMP · ICO",
+    "browse": "Chọn file"
+  },
+  "tools": {
+    "crop": "Crop",
+    "resize": "Resize",
+    "compress": "Nén",
+    "convert": "Chuyển đổi"
+  },
+  "crop": {
+    "aspect": "Tỉ lệ",
+    "free": "Tự do",
+    "custom": "Tùy chỉnh",
+    "rotate": "Xoay",
+    "rotateLeft": "Xoay trái 90°",
+    "rotateRight": "Xoay phải 90°",
+    "angle": "Góc",
+    "flipH": "Lật ngang",
+    "flipV": "Lật dọc",
+    "zoomIn": "Phóng to",
+    "zoomOut": "Thu nhỏ",
+    "reset": "Đặt lại crop",
+    "fillMode": "Vùng mở rộng",
+    "transparent": "Trong suốt",
+    "solid": "Màu đặc",
+    "fillColor": "Màu nền",
+    "apply": "Áp dụng crop",
+    "hint": "Thu nhỏ (zoom out) để crop lớn hơn ảnh gốc. Vùng ngoài biên dùng chế độ fill.",
+    "shortcuts": "Phím tắt: R xoay · H / V lật"
+  },
+  "resize": {
+    "width": "Chiều rộng",
+    "height": "Chiều cao",
+    "lock": "Giữ tỉ lệ",
+    "percent": "Tỉ lệ %",
+    "presets": "Preset",
+    "apply": "Áp dụng resize",
+    "original": "Gốc"
+  },
+  "compress": {
+    "quality": "Chất lượng",
+    "targetSize": "Dung lượng mục tiêu (KB, tùy chọn)",
+    "estimated": "Ước lượng",
+    "format": "Định dạng xuất",
+    "apply": "Áp dụng nén",
+    "hint": "Giảm chất lượng để file nhỏ hơn. Dung lượng mục tiêu sẽ tự tìm quality phù hợp."
+  },
+  "convert": {
+    "format": "Định dạng",
+    "quality": "Chất lượng",
+    "alphaWarning": "Định dạng này không hỗ trợ trong suốt. Pixel trong suốt sẽ dùng màu fill.",
+    "download": "Tải xuống",
+    "hint": "Chọn định dạng rồi tải xuống. GIF là tĩnh (một frame)."
+  },
+  "actions": {
+    "download": "Tải xuống",
+    "undo": "Hoàn tác",
+    "reset": "Về ảnh gốc",
+    "newFile": "Ảnh mới",
+    "busy": "Đang xử lý…",
+    "loading": "Đang tải ảnh…",
+    "applying": "Đang áp dụng…",
+    "encoding": "Đang mã hóa…"
+  },
+  "meta": {
+    "dimensions": "{{w}} × {{h}} px",
+    "size": "Dung lượng: {{size}}",
+    "format": "Định dạng: {{format}}",
+    "megapixelWarn": "Ảnh lớn ({{mp}} MP). Vẫn chỉnh được; máy yếu có thể chậm hơn."
+  },
+  "errors": {
+    "LOAD_FAILED": "Không tải được ảnh. Thử file hoặc định dạng khác.",
+    "APPLY_FAILED": "Không áp dụng được thay đổi.",
+    "ENCODE_FAILED": "Không mã hóa được ảnh.",
+    "NOT_AN_IMAGE": "Vui lòng chọn file ảnh hợp lệ."
+  }
+}
