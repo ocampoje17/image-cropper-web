@@ -11,6 +11,14 @@
     "themeDark": "Dark",
     "themeSystem": "System"
   },
+  "analytics": {
+    "title": "Allow usage analytics?",
+    "description": "We use Google Analytics to understand visits and how people use this tool, so we can improve the site.",
+    "imagePrivacy": "Your images are still processed only on this device. See",
+    "googlePrivacy": "Google's Privacy Policy",
+    "decline": "No, thanks",
+    "accept": "Allow analytics"
+  },
   "upload": {
     "title": "Drop an image here",
     "subtitle": "or click to browse",

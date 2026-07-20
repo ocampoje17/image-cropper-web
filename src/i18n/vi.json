@@ -11,6 +11,14 @@
     "themeDark": "Tối",
     "themeSystem": "Hệ thống"
   },
+  "analytics": {
+    "title": "Cho phép đo lường lượt sử dụng?",
+    "description": "Chúng tôi dùng Google Analytics để hiểu lượt truy cập và cách mọi người dùng công cụ, từ đó cải thiện trang.",
+    "imagePrivacy": "Ảnh của bạn vẫn chỉ được xử lý trên thiết bị. Xem",
+    "googlePrivacy": "Chính sách quyền riêng tư của Google",
+    "decline": "Không, cảm ơn",
+    "accept": "Đồng ý"
+  },
   "upload": {
     "title": "Kéo thả ảnh vào đây",
     "subtitle": "hoặc bấm để chọn file",
