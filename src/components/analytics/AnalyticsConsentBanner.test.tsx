@@ -10,7 +10,7 @@ import { AnalyticsConsentBanner } from './AnalyticsConsentBanner'
 
 type TestAnalyticsWindow = Window & {
   __icGoogleAnalyticsActivated?: boolean
-  dataLayer?: unknown[][]
+  dataLayer?: IArguments[]
   gtag?: (...args: unknown[]) => void
 }
 

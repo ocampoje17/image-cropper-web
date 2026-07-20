@@ -10,7 +10,7 @@ import {
 
 type TestAnalyticsWindow = Window & {
   __icGoogleAnalyticsActivated?: boolean
-  dataLayer?: unknown[][]
+  dataLayer?: IArguments[]
   gtag?: (...args: unknown[]) => void
 }
 
@@ -52,8 +52,9 @@ describe('enableGoogleAnalytics', () => {
     expect(script?.src).toContain(`gtag/js?id=${GA_MEASUREMENT_ID}`)
 
     const dataLayer = (window as TestAnalyticsWindow).dataLayer ?? []
-    expect(dataLayer.filter((command) => command[0] === 'config')).toHaveLength(1)
-    expect(dataLayer).toContainEqual([
+    const commands = dataLayer.map((command) => Array.from(command))
+    expect(commands.filter((command) => command[0] === 'config')).toHaveLength(1)
+    expect(commands).toContainEqual([
       'consent',
       'update',
       {
@@ -63,5 +64,6 @@ describe('enableGoogleAnalytics', () => {
         ad_personalization: 'denied',
       },
     ])
+    expect(Object.prototype.toString.call(dataLayer[0])).toBe('[object Arguments]')
   })
 })

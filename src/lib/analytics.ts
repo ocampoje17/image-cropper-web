@@ -6,7 +6,7 @@ export type AnalyticsConsent = 'granted' | 'denied'
 
 type AnalyticsWindow = Window & {
   __icGoogleAnalyticsActivated?: boolean
-  dataLayer?: unknown[][]
+  dataLayer?: IArguments[]
   gtag?: (...args: unknown[]) => void
 }
 
@@ -48,8 +48,9 @@ export function enableGoogleAnalytics(): void {
   analyticsWindow.__icGoogleAnalyticsActivated = true
 
   analyticsWindow.dataLayer ??= []
-  analyticsWindow.gtag ??= (...args: unknown[]) => {
-    analyticsWindow.dataLayer?.push(args)
+  analyticsWindow.gtag ??= function () {
+    // gtag.js consumes its queue as Arguments objects, as in Google's standard snippet.
+    analyticsWindow.dataLayer?.push(arguments)
   }
 
   analyticsWindow.gtag('consent', 'default', deniedConsent)
