@@ -57,6 +57,7 @@
     "totalBuiltIn": "{{count}} built-in",
     "emptyRecipes": "Could not load built-in LUTs. Try reloading the page.",
     "emptyFilter": "No looks in this filter. Choose “All” or another category.",
+    "thumbAria": "Preview of {{name}} on current image",
     "moveUp": "Move layer up",
     "moveDown": "Move layer down",
     "matchMode": "Color match mode",

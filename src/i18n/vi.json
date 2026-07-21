@@ -57,6 +57,7 @@
     "totalBuiltIn": "{{count}} có sẵn",
     "emptyRecipes": "Không tải được LUT có sẵn. Thử tải lại trang.",
     "emptyFilter": "Không có look trong bộ lọc này. Chọn “Tất cả” hoặc loại khác.",
+    "thumbAria": "Xem trước {{name}} trên ảnh hiện tại",
     "moveUp": "Đưa layer lên",
     "moveDown": "Đưa layer xuống",
     "matchMode": "Chế độ match màu",

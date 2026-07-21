@@ -19,6 +19,13 @@ import {
   Sparkles,
   X,
 } from 'lucide-react'
+import { useLutThumb } from '@/hooks/use-lut-thumb'
+import {
+  createBaseThumb,
+  type BaseThumb,
+} from '@/lib/lut/thumb-grade'
+import { clearThumbQueueForImage } from '@/lib/lut/thumb-queue'
+import { THUMB_DISPLAY_PX } from '@/lib/lut/thumb-cache'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Slider } from '@/components/ui/slider'
@@ -47,8 +54,6 @@ import {
   getFeaturedRecipes,
   searchRecipes,
   recipeToSwatchColors,
-  lutToSwatchColors,
-  ORIGINAL_SWATCH_COLORS,
   resolveLut,
   setCustomLut,
   removeCustomLut,
@@ -127,6 +132,8 @@ export function LutPanel() {
   const haldInputRef = useRef<HTMLInputElement>(null)
   const cubeInputRef = useRef<HTMLInputElement>(null)
   const matchInputRef = useRef<HTMLInputElement>(null)
+  const [libraryRoot, setLibraryRoot] = useState<HTMLDivElement | null>(null)
+  const [baseThumb, setBaseThumb] = useState<BaseThumb | null>(null)
 
   // Eager load — never empty unless generation fails
   const recipes = useMemo(() => {
@@ -158,6 +165,35 @@ export function LutPanel() {
     }
   }, [])
 
+  // Shared 64px base for all list thumbnails; rebuild when working image changes
+  const prevImageIdRef = useRef<string | null>(null)
+  useEffect(() => {
+    if (!working) {
+      if (prevImageIdRef.current) {
+        clearThumbQueueForImage(prevImageIdRef.current)
+        prevImageIdRef.current = null
+      }
+      setBaseThumb(null)
+      return
+    }
+    const id = working.meta.id
+    if (prevImageIdRef.current && prevImageIdRef.current !== id) {
+      clearThumbQueueForImage(prevImageIdRef.current)
+    }
+    prevImageIdRef.current = id
+    try {
+      setBaseThumb(
+        createBaseThumb(
+          working.bitmap,
+          working.meta.width,
+          working.meta.height,
+        ),
+      )
+    } catch {
+      setBaseThumb(null)
+    }
+  }, [working?.meta.id, working])
+
   useEffect(() => {
     savePrefs({ defaultAmount: amount, advancedLayers: advanced })
   }, [amount, advanced])
@@ -185,7 +221,8 @@ export function LutPanel() {
     name: string
     category: LutCategoryId
     source: LutListEntry['source']
-    colors: string[]
+    /** Mid color for thumb placeholder while loading */
+    placeholderColor: string
   }
 
   const displayedPresets = useMemo((): PresetRow[] => {
@@ -223,19 +260,20 @@ export function LutPanel() {
         name: lut.name,
         category: 'custom',
         source: lut.source,
-        colors: lutToSwatchColors(lut),
+        placeholderColor: 'rgb(120, 120, 128)',
       })
     }
     for (const recipe of recipeList) {
       // Skip identity recipe in list — we already have "Original" card
       if (recipe.id === 'identity') continue
+      const sw = recipeToSwatchColors(recipe)
       rows.push({
         kind: 'recipe',
         id: recipe.id,
         name: recipe.name,
         category: recipe.category,
         source: 'preset',
-        colors: recipeToSwatchColors(recipe),
+        placeholderColor: sw[3] ?? sw[0] ?? 'rgb(120, 120, 128)',
       })
     }
 
@@ -586,18 +624,25 @@ export function LutPanel() {
             </span>
           </div>
 
-          <div className="min-h-0 flex-1 overflow-y-auto p-2">
+          <div
+            ref={setLibraryRoot}
+            className="min-h-0 flex-1 overflow-y-auto p-2"
+          >
             {recipes.length === 0 && (
               <p className="px-1 py-4 text-center text-xs text-destructive">
                 {t('lut.emptyRecipes')}
               </p>
             )}
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
               <PresetCard
                 name={t('lut.none')}
                 categoryLabel={t('lut.categories.neutral')}
-                colors={ORIGINAL_SWATCH_COLORS}
+                lutId={null}
+                imageId={working.meta.id}
+                base={baseThumb}
+                libraryRoot={libraryRoot}
+                placeholderColor="rgb(140, 140, 148)"
                 active={activeLutId === null && !advanced}
                 favorite={false}
                 showFavorite={false}
@@ -609,7 +654,7 @@ export function LutPanel() {
             </div>
 
             {groupedPresets.map((group) => (
-              <div key={String(group.category)} className="mt-3">
+              <div key={String(group.category)} className="mt-2.5">
                 {group.items.length > 0 && (
                   <div className="sticky top-0 z-10 mb-1.5 bg-background/95 px-0.5 py-1 backdrop-blur-sm">
                     <span className="inline-flex rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
@@ -620,13 +665,17 @@ export function LutPanel() {
                     </span>
                   </div>
                 )}
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                   {group.items.map((row) => (
                     <PresetCard
                       key={row.id}
                       name={row.name}
                       categoryLabel={t(`lut.categories.${row.category}`)}
-                      colors={row.colors}
+                      lutId={row.id}
+                      imageId={working.meta.id}
+                      base={baseThumb}
+                      libraryRoot={libraryRoot}
+                      placeholderColor={row.placeholderColor}
                       active={activeLutId === row.id}
                       favorite={favIds.has(row.id) || checkFavorite(row.id)}
                       onSelect={() =>
@@ -1004,33 +1053,14 @@ function FxSlider({
   )
 }
 
-function ColorStrip({ colors }: { colors: string[] }) {
-  const n = Math.max(1, colors.length)
-  return (
-    <div
-      className="flex h-12 w-full overflow-hidden rounded-t-md"
-      style={{ minHeight: 48 }}
-      aria-hidden
-    >
-      {colors.map((color, i) => (
-        <div
-          key={`${i}-${color}`}
-          style={{
-            backgroundColor: color,
-            width: `${100 / n}%`,
-            height: '100%',
-            flexShrink: 0,
-          }}
-        />
-      ))}
-    </div>
-  )
-}
-
 function PresetCard({
   name,
   categoryLabel,
-  colors,
+  lutId,
+  imageId,
+  base,
+  libraryRoot,
+  placeholderColor,
   active,
   favorite,
   showFavorite = true,
@@ -1040,7 +1070,12 @@ function PresetCard({
 }: {
   name: string
   categoryLabel?: string
-  colors: string[]
+  /** null = Original ungraded */
+  lutId: string | null
+  imageId: string
+  base: BaseThumb | null
+  libraryRoot: Element | null
+  placeholderColor: string
   active: boolean
   favorite: boolean
   showFavorite?: boolean
@@ -1048,31 +1083,74 @@ function PresetCard({
   onToggleFav?: () => void
   onDelete?: () => void
 }) {
+  const { t } = useTranslation()
+  const { elementRef, status, url } = useLutThumb({
+    imageId,
+    lutId,
+    base,
+    root: libraryRoot,
+    enabled: true,
+  })
+
+  const size = THUMB_DISPLAY_PX
+
   return (
     <div
+      ref={elementRef}
       className={cn(
-        'group relative flex flex-col overflow-hidden rounded-md border bg-card text-left shadow-sm',
+        'group relative flex overflow-hidden rounded-md border bg-card text-left shadow-sm',
         active ? 'border-primary ring-2 ring-primary/40' : 'border-border',
       )}
     >
       <button
         type="button"
-        className="flex w-full flex-col text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex min-w-0 flex-1 items-stretch text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         onClick={onSelect}
       >
-        <ColorStrip colors={colors.length ? colors : ORIGINAL_SWATCH_COLORS} />
-        <div className="space-y-0.5 px-1.5 py-1.5">
+        {/* Left: labels */}
+        <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 px-2 py-1.5 pr-1">
           {categoryLabel && (
             <span className="block truncate text-[9px] font-semibold uppercase tracking-wide text-primary/80">
               {categoryLabel}
             </span>
           )}
-          <span className="block truncate text-[11px] font-medium leading-tight text-foreground">
+          <span className="line-clamp-2 text-[11px] font-medium leading-tight text-foreground">
             {name}
           </span>
         </div>
+
+        {/* Right: graded photo thumb */}
+        <div
+          className="relative shrink-0 self-center overflow-hidden rounded-sm border border-border/60 bg-muted"
+          style={{ width: size, height: size, margin: 4 }}
+          aria-label={t('lut.thumbAria', { name })}
+        >
+          {url ? (
+            <img
+              src={url}
+              alt=""
+              width={size}
+              height={size}
+              className="h-full w-full object-cover"
+              draggable={false}
+            />
+          ) : (
+            <div
+              className="flex h-full w-full items-center justify-center"
+              style={{ backgroundColor: placeholderColor }}
+            >
+              {status === 'loading' && (
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-white/90 drop-shadow" />
+              )}
+              {status === 'error' && (
+                <span className="text-[9px] font-medium text-white/90">!</span>
+              )}
+            </div>
+          )}
+        </div>
       </button>
-      <div className="absolute right-0.5 top-0.5 flex gap-0.5">
+
+      <div className="absolute left-0.5 top-0.5 flex gap-0.5">
         {onDelete && (
           <button
             type="button"
