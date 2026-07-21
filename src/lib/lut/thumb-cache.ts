@@ -1,7 +1,8 @@
 /** LRU cache of blob: URLs for graded LUT list thumbnails. */
 
-export const THUMB_MAX_EDGE = 64
-export const THUMB_DISPLAY_PX = 56
+/** Bake at 2× display for sharper list thumbs (CSS ~64px). */
+export const THUMB_MAX_EDGE = 128
+export const THUMB_DISPLAY_PX = 64
 export const THUMB_CACHE_CAP = 96
 export const THUMB_AMOUNT_KEY = 'a1'
 

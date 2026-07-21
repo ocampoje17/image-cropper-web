@@ -66,6 +66,7 @@
     "matchModeHint": "Used when matching colors from a reference image.",
     "fx": {
       "title": "Film FX",
+      "reset": "Reset FX",
       "grain": "Grain",
       "grainSize": "Grain size",
       "halation": "Halation",

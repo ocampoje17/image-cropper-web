@@ -83,6 +83,32 @@ import { downloadBlob, cn } from '@/lib/utils'
 
 type CategoryFilter = LutCategoryId | 'recent' | 'favorites' | 'all'
 
+const CATEGORY_FILTER_IDS = new Set<string>([
+  'featured',
+  'recent',
+  'favorites',
+  'all',
+  ...LUT_CATEGORY_ORDER,
+])
+
+function loadSavedCategory(): CategoryFilter {
+  const raw = loadPrefs().lastCategory
+  if (raw && CATEGORY_FILTER_IDS.has(raw)) return raw as CategoryFilter
+  return 'featured'
+}
+
+function fxIsDefault(fx: LutFxSettings): boolean {
+  return (
+    fx.grain === DEFAULT_FX.grain &&
+    fx.grainSize === DEFAULT_FX.grainSize &&
+    fx.halation === DEFAULT_FX.halation &&
+    fx.halationRadius === DEFAULT_FX.halationRadius &&
+    fx.bloom === DEFAULT_FX.bloom &&
+    fx.bloomRadius === DEFAULT_FX.bloomRadius &&
+    fx.bloomThreshold === DEFAULT_FX.bloomThreshold
+  )
+}
+
 function newLayer(lutId: string | null = null, amount = 1): LutLayer {
   return {
     id: crypto.randomUUID(),
@@ -107,9 +133,16 @@ export function LutPanel() {
   const isBusy = useImageSession((s) => s.isBusy)
   const setBusy = useImageSession((s) => s.setBusy)
   const setError = useImageSession((s) => s.setError)
+  const contentEpoch = useImageSession((s) => s.contentEpoch)
 
-  // Default "all" so users always see the full library immediately
-  const [category, setCategory] = useState<CategoryFilter>('all')
+  // Default Featured; restore last filter from localStorage
+  const [category, setCategoryState] = useState<CategoryFilter>(() =>
+    loadSavedCategory(),
+  )
+  const setCategory = useCallback((c: CategoryFilter) => {
+    setCategoryState(c)
+    savePrefs({ lastCategory: c })
+  }, [])
   const [search, setSearch] = useState('')
   const [amount, setAmount] = useState(() => loadPrefs().defaultAmount)
   const [activeLutId, setActiveLutId] = useState<string | null>(null)
@@ -126,6 +159,7 @@ export function LutPanel() {
   const [favIds, setFavIds] = useState<Set<string>>(
     () => new Set(loadFavorites().map((f) => f.id)),
   )
+  const lastEpochRef = useRef(contentEpoch)
 
   const previewUrlRef = useRef<string | null>(null)
   const genRef = useRef(0)
@@ -197,6 +231,21 @@ export function LutPanel() {
   useEffect(() => {
     savePrefs({ defaultAmount: amount, advancedLayers: advanced })
   }, [amount, advanced])
+
+  // Undo / reset / apply / load: drop ephemeral LUT selection so toolbar actions
+  // show the real working image (not a lingering graded preview).
+  useEffect(() => {
+    if (lastEpochRef.current === contentEpoch) return
+    lastEpochRef.current = contentEpoch
+    setActiveLutId(null)
+    setLayers([newLayer(null, 1)])
+    setFx({ ...DEFAULT_FX })
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current)
+      previewUrlRef.current = null
+    }
+    setPreviewUrl(null)
+  }, [contentEpoch])
 
   const categories = useMemo(
     (): Array<{ id: CategoryFilter; label: string }> => [
@@ -412,6 +461,7 @@ export function LutPanel() {
       category: 'custom',
       source: lut.source,
     })
+    // Keep user on custom filter so the new LUT is visible
     setCategory('custom')
   }
 
@@ -851,7 +901,19 @@ export function LutPanel() {
         )}
 
         <div className="space-y-2 rounded-md border border-border p-2">
-          <p className="text-xs font-medium">{t('lut.fx.title')}</p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-medium">{t('lut.fx.title')}</p>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className="h-7 px-2 text-[11px]"
+              disabled={fxIsDefault(fx)}
+              onClick={() => setFx({ ...DEFAULT_FX })}
+            >
+              {t('lut.fx.reset')}
+            </Button>
+          </div>
           <FxSlider
             label={t('lut.fx.grain')}
             value={fx.grain}
@@ -1098,17 +1160,16 @@ function PresetCard({
     <div
       ref={elementRef}
       className={cn(
-        'group relative flex overflow-hidden rounded-md border bg-card text-left shadow-sm',
+        'group flex items-stretch overflow-hidden rounded-md border bg-card text-left shadow-sm',
         active ? 'border-primary ring-2 ring-primary/40' : 'border-border',
       )}
     >
       <button
         type="button"
-        className="flex min-w-0 flex-1 items-stretch text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex min-w-0 flex-1 items-center gap-1 px-2 py-1.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         onClick={onSelect}
       >
-        {/* Left: labels */}
-        <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 px-2 py-1.5 pr-1">
+        <div className="min-w-0 flex-1">
           {categoryLabel && (
             <span className="block truncate text-[9px] font-semibold uppercase tracking-wide text-primary/80">
               {categoryLabel}
@@ -1118,71 +1179,70 @@ function PresetCard({
             {name}
           </span>
         </div>
-
-        {/* Right: graded photo thumb */}
-        <div
-          className="relative shrink-0 self-center overflow-hidden rounded-sm border border-border/60 bg-muted"
-          style={{ width: size, height: size, margin: 4 }}
-          aria-label={t('lut.thumbAria', { name })}
-        >
-          {url ? (
-            <img
-              src={url}
-              alt=""
-              width={size}
-              height={size}
-              className="h-full w-full object-cover"
-              draggable={false}
-            />
-          ) : (
-            <div
-              className="flex h-full w-full items-center justify-center"
-              style={{ backgroundColor: placeholderColor }}
-            >
-              {status === 'loading' && (
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-white/90 drop-shadow" />
-              )}
-              {status === 'error' && (
-                <span className="text-[9px] font-medium text-white/90">!</span>
-              )}
-            </div>
-          )}
-        </div>
       </button>
 
-      <div className="absolute left-0.5 top-0.5 flex gap-0.5">
-        {onDelete && (
-          <button
-            type="button"
-            className="rounded bg-background/90 p-0.5 text-muted-foreground shadow-sm hover:text-destructive"
-            onClick={(e) => {
-              e.stopPropagation()
-              onDelete()
-            }}
-            aria-label="delete"
-            title="Delete"
+      {/* Actions sit beside text, never over category */}
+      {((showFavorite && onToggleFav) || onDelete) && (
+        <div className="flex shrink-0 flex-col justify-center gap-0.5 py-1 pr-0.5">
+          {showFavorite && onToggleFav && (
+            <button
+              type="button"
+              className="rounded p-1 text-muted-foreground hover:bg-muted"
+              onClick={onToggleFav}
+              aria-label="favorite"
+            >
+              {favorite ? (
+                <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
+              ) : (
+                <StarOff className="h-3.5 w-3.5" />
+              )}
+            </button>
+          )}
+          {onDelete && (
+            <button
+              type="button"
+              className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-destructive"
+              onClick={onDelete}
+              aria-label="delete"
+              title="Delete"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Right column: graded photo thumb */}
+      <button
+        type="button"
+        className="relative shrink-0 self-center overflow-hidden rounded-sm border border-border/60 bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        style={{ width: size, height: size, margin: 4 }}
+        onClick={onSelect}
+        aria-label={t('lut.thumbAria', { name })}
+      >
+        {url ? (
+          <img
+            src={url}
+            alt=""
+            width={size}
+            height={size}
+            className="h-full w-full object-cover"
+            draggable={false}
+          />
+        ) : (
+          <div
+            className="flex h-full w-full items-center justify-center"
+            style={{ backgroundColor: placeholderColor }}
           >
-            <Trash2 className="h-3 w-3" />
-          </button>
-        )}
-        {showFavorite && onToggleFav && (
-          <button
-            type="button"
-            className="rounded bg-background/90 p-0.5 shadow-sm"
-            onClick={(e) => {
-              e.stopPropagation()
-              onToggleFav()
-            }}
-            aria-label="favorite"
-          >
-            {favorite ? (
-              <Star className="h-3 w-3 fill-amber-400 text-amber-500" />
-            ) : (
-              <StarOff className="h-3 w-3 text-muted-foreground" />
+            {status === 'loading' && (
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-white/90 drop-shadow" />
             )}
-          </button>
+            {status === 'error' && (
+              <span className="text-[9px] font-medium text-white/90">!</span>
+            )}
+          </div>
         )}
-      </div>
+      </button>
     </div>
   )
 }

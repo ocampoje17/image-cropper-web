@@ -67,7 +67,7 @@ export function gradeBaseWithLut(
 
 export async function imageDataToThumbBlob(
   imageData: ImageData,
-  quality = 0.75,
+  quality = 0.92,
 ): Promise<Blob> {
   const canvas = document.createElement('canvas')
   canvas.width = imageData.width
@@ -76,10 +76,21 @@ export async function imageDataToThumbBlob(
   if (!ctx) throw new Error('Canvas 2D unavailable')
   ctx.putImageData(imageData, 0, 0)
   return new Promise((resolve, reject) => {
+    // Prefer PNG for crisp small previews (no JPEG blockiness)
     canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new Error('toBlob failed'))),
-      'image/jpeg',
-      quality,
+      (blob) => {
+        if (blob) {
+          resolve(blob)
+          return
+        }
+        canvas.toBlob(
+          (jpeg) =>
+            jpeg ? resolve(jpeg) : reject(new Error('toBlob failed')),
+          'image/jpeg',
+          quality,
+        )
+      },
+      'image/png',
     )
   })
 }

@@ -66,6 +66,7 @@
     "matchModeHint": "Áp dụng khi match màu từ ảnh tham chiếu.",
     "fx": {
       "title": "Hiệu ứng phim",
+      "reset": "Đặt lại FX",
       "grain": "Grain",
       "grainSize": "Cỡ grain",
       "halation": "Halation",

@@ -131,6 +131,8 @@ export interface LutPrefs {
   advancedLayers: boolean
   recentCap: number
   favoritesCap: number
+  /** Last library filter: featured | all | category id | recent | favorites */
+  lastCategory: string
 }
 
 export const DEFAULT_LUT_PREFS: LutPrefs = {
@@ -138,6 +140,7 @@ export const DEFAULT_LUT_PREFS: LutPrefs = {
   advancedLayers: false,
   recentCap: 20,
   favoritesCap: 50,
+  lastCategory: 'featured',
 }
 
 export type GpuBackendKind = 'webgpu' | 'webgl2' | 'cpu'

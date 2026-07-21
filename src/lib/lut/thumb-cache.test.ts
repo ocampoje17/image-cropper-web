@@ -12,17 +12,19 @@ describe('fitMaxEdge', () => {
   })
 
   it('scales landscape to max edge', () => {
-    expect(fitMaxEdge(1920, 1080, 64)).toEqual({ width: 64, height: 36 })
+    expect(fitMaxEdge(1920, 1080, 128)).toEqual({ width: 128, height: 72 })
   })
 
   it('scales portrait to max edge', () => {
-    expect(fitMaxEdge(1080, 1920, 64)).toEqual({ width: 36, height: 64 })
+    expect(fitMaxEdge(1080, 1920, 128)).toEqual({ width: 72, height: 128 })
   })
 })
 
 describe('thumbCacheKey', () => {
   it('includes image, lut, size, amount', () => {
-    expect(thumbCacheKey('img1', 'cine-a', 64, 'a1')).toBe('img1|cine-a|64|a1')
+    expect(thumbCacheKey('img1', 'cine-a', 128, 'a1')).toBe(
+      'img1|cine-a|128|a1',
+    )
   })
 })
 

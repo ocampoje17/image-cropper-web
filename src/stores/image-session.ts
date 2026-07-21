@@ -27,6 +27,12 @@ interface ImageSessionState {
   isBusy: boolean
   busyLabel: string | null
   error: string | null
+  /**
+   * Bumps on load / apply / undo / reset so tools (e.g. LUT) can discard
+   * ephemeral preview state even when meta.id is unchanged (reset while
+   * still on source).
+   */
+  contentEpoch: number
 
   loadFile: (file: File) => Promise<void>
   setActiveTool: (tool: ActiveTool) => void
@@ -162,6 +168,7 @@ export const useImageSession = create<ImageSessionState>((set, get) => ({
   isBusy: false,
   busyLabel: null,
   error: null,
+  contentEpoch: 0,
 
   loadFile: async (file) => {
     set({ isBusy: true, busyLabel: 'loading', error: null })
@@ -183,6 +190,7 @@ export const useImageSession = create<ImageSessionState>((set, get) => ({
         warningMegapixels: mp,
         isBusy: false,
         busyLabel: null,
+        contentEpoch: prev.contentEpoch + 1,
       })
     } catch {
       set({
@@ -219,6 +227,7 @@ export const useImageSession = create<ImageSessionState>((set, get) => ({
         history: newHistory,
         isBusy: false,
         busyLabel: null,
+        contentEpoch: get().contentEpoch + 1,
       })
     } catch {
       set({ isBusy: false, busyLabel: null, error: 'APPLY_FAILED' })
@@ -254,6 +263,7 @@ export const useImageSession = create<ImageSessionState>((set, get) => ({
         history: newHistory,
         isBusy: false,
         busyLabel: null,
+        contentEpoch: get().contentEpoch + 1,
       })
     } catch {
       set({ isBusy: false, busyLabel: null, error: 'APPLY_FAILED' })
@@ -261,7 +271,7 @@ export const useImageSession = create<ImageSessionState>((set, get) => ({
   },
 
   undo: () => {
-    const { history, working, source } = get()
+    const { history, working, source, contentEpoch } = get()
     if (history.length === 0) return
     const prev = history[history.length - 1]!
     const rest = history.slice(0, -1)
@@ -269,19 +279,19 @@ export const useImageSession = create<ImageSessionState>((set, get) => ({
     if (working && !isUrlStillUsed(working.objectUrl, source, prev, rest)) {
       releaseSession(working)
     }
-    set({ working: prev, history: rest })
+    set({ working: prev, history: rest, contentEpoch: contentEpoch + 1 })
   },
 
   resetToSource: () => {
-    const { source, working, history } = get()
+    const { source, working, history, contentEpoch } = get()
     if (!source) return
     // Keep source's objectUrl/bitmap alive — history may hold clones that share them
     releaseSessions([...history, working], [source.objectUrl])
-    set({ working: source, history: [] })
+    set({ working: source, history: [], contentEpoch: contentEpoch + 1 })
   },
 
   clear: () => {
-    const { source, working, history } = get()
+    const { source, working, history, contentEpoch } = get()
     releaseSessions([...history, working, source])
     // also use releaseDecoded shape
     releaseDecoded(null)
@@ -291,6 +301,7 @@ export const useImageSession = create<ImageSessionState>((set, get) => ({
       history: [],
       error: null,
       warningMegapixels: false,
+      contentEpoch: contentEpoch + 1,
     })
   },
 }))
