@@ -1,6 +1,6 @@
 # Image Cropper Web
 
-Client-side image editor: **crop** (with rotate, flip, aspect ratios, and pad beyond original bounds), **resize**, **compress**, and **convert** between JPEG, PNG, WebP, AVIF, GIF, BMP, and ICO.
+Client-side image editor: **crop** (with rotate, flip, aspect ratios, and pad beyond original bounds), **resize**, **compress**, **convert** (JPEG, PNG, WebP, AVIF, GIF, BMP, ICO), and **color LUT** grading (200+ procedural looks, Hald/.cube import, color match, film FX).
 
 **Privacy:** images never leave your browser. No server upload.
 
@@ -13,6 +13,7 @@ Client-side image editor: **crop** (with rotate, flip, aspect ratios, and pad be
 - Tailwind CSS + shadcn-style UI (Radix)
 - Cropper.js (crop UX)
 - Canvas 2D + `@jsquash/*` (WASM) for high-quality AVIF/WebP/JPEG when needed
+- **WebGPU-first** LUT grading with WebGL2 + CPU fallback; film FX (grain / halation / bloom)
 - i18n: Vietnamese / English
 
 ## Features
@@ -23,6 +24,7 @@ Client-side image editor: **crop** (with rotate, flip, aspect ratios, and pad be
 | **Resize** | Lock aspect, %, presets (HD, Full HD, …) |
 | **Compress** | Quality slider, optional target KB |
 | **Convert** | JPEG, PNG, WebP, AVIF, GIF (static), BMP, ICO |
+| **LUT** | 200+ procedural looks by category; strength slider; non-stacking preset switch; advanced multi-layer; Hald CLUT + `.cube` import; color-match from reference image; export merged `.cube`; recent/favorites (localStorage + IndexedDB for custom); grain/halation/bloom |
 
 ## Develop
 

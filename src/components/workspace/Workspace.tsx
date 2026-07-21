@@ -8,6 +8,7 @@ import {
   Download,
   ImagePlus,
   Loader2,
+  Palette,
 } from 'lucide-react'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
@@ -15,6 +16,7 @@ import { CropWorkspace } from '@/components/crop/CropWorkspace'
 import { ResizePanel } from '@/components/resize/ResizePanel'
 import { CompressPanel } from '@/components/compress/CompressPanel'
 import { ConvertPanel } from '@/components/convert/ConvertPanel'
+import { LutPanel } from '@/components/lut/LutPanel'
 import { useImageSession } from '@/stores/image-session'
 import type { ActiveTool, OutputFormat } from '@/lib/image/types'
 import { FORMAT_EXTENSIONS, formatSupportsAlpha } from '@/lib/image/types'
@@ -79,7 +81,11 @@ export function Workspace() {
         ? t('actions.applying')
         : busyLabel === 'encoding'
           ? t('actions.encoding')
-          : t('actions.busy')
+          : busyLabel === 'lut-import'
+            ? t('lut.importing')
+            : busyLabel === 'lut-match'
+              ? t('lut.matching')
+              : t('actions.busy')
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -104,6 +110,10 @@ export function Workspace() {
             <TabsTrigger value="convert">
               <RefreshCw />
               <span className="hidden sm:inline">{t('tools.convert')}</span>
+            </TabsTrigger>
+            <TabsTrigger value="lut">
+              <Palette />
+              <span className="hidden sm:inline">{t('tools.lut')}</span>
             </TabsTrigger>
           </TabsList>
         </Tabs>
@@ -164,6 +174,7 @@ export function Workspace() {
         {activeTool === 'resize' && <ResizePanel />}
         {activeTool === 'compress' && <CompressPanel />}
         {activeTool === 'convert' && <ConvertPanel />}
+        {activeTool === 'lut' && <LutPanel />}
       </div>
     </div>
   )

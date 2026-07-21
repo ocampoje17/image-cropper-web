@@ -1,7 +1,7 @@
 {
   "app": {
     "title": "Image Cropper",
-    "tagline": "Crop, resize, nén & chuyển định dạng — hoàn toàn trên trình duyệt",
+    "tagline": "Crop, resize, nén, chuyển định dạng & đổ màu LUT — hoàn toàn trên trình duyệt",
     "privacy": "Ảnh của bạn không rời thiết bị. Mọi xử lý diễn ra phía client.",
     "github": "GitHub"
   },
@@ -29,7 +29,72 @@
     "crop": "Crop",
     "resize": "Resize",
     "compress": "Nén",
-    "convert": "Chuyển đổi"
+    "convert": "Chuyển đổi",
+    "lut": "LUT"
+  },
+  "lut": {
+    "title": "Đổ màu LUT",
+    "hint": "Chọn look — đổi preset sẽ thay grade hoàn toàn (không chồng). Chỉnh mức độ rồi bấm Áp dụng.",
+    "search": "Tìm look…",
+    "none": "Gốc",
+    "amount": "Mức độ",
+    "amountPerLayer": "Ở chế độ nâng cao, mức độ theo từng layer.",
+    "advancedLayers": "Layer nâng cao",
+    "layer": "Layer {{n}}",
+    "addLayer": "Thêm layer",
+    "apply": "Áp dụng LUT",
+    "previewing": "Đang cập nhật xem trước…",
+    "backend": "GPU: {{backend}}",
+    "importHald": "Nhập ảnh Hald CLUT",
+    "importCube": "Nhập file .cube",
+    "matchImage": "Match màu từ ảnh…",
+    "exportCube": "Xuất .cube gộp",
+    "importing": "Đang nhập LUT…",
+    "matching": "Đang tạo LUT match…",
+    "filterCategory": "Lọc theo loại",
+    "library": "Thư viện LUT",
+    "presetCount": "{{count}} look",
+    "totalBuiltIn": "{{count}} có sẵn",
+    "emptyRecipes": "Không tải được LUT có sẵn. Thử tải lại trang.",
+    "emptyFilter": "Không có look trong bộ lọc này. Chọn “Tất cả” hoặc loại khác.",
+    "moveUp": "Đưa layer lên",
+    "moveDown": "Đưa layer xuống",
+    "matchMode": "Chế độ match màu",
+    "matchReinhard": "Reinhard",
+    "matchHistogram": "Histogram",
+    "matchModeHint": "Áp dụng khi match màu từ ảnh tham chiếu.",
+    "fx": {
+      "title": "Hiệu ứng phim",
+      "grain": "Grain",
+      "grainSize": "Cỡ grain",
+      "halation": "Halation",
+      "halationRadius": "Bán kính halation",
+      "bloom": "Bloom",
+      "bloomRadius": "Bán kính bloom",
+      "bloomThreshold": "Ngưỡng bloom"
+    },
+    "categories": {
+      "featured": "Nổi bật",
+      "recent": "Gần đây",
+      "favorites": "Ưa thích",
+      "neutral": "Trung tính",
+      "cinematic": "Điện ảnh",
+      "film": "Film",
+      "vintage": "Vintage",
+      "warm": "Ấm",
+      "cool": "Lạnh",
+      "portrait": "Chân dung",
+      "landscape": "Phong cảnh",
+      "moody": "U tối",
+      "vibrant": "Rực rỡ",
+      "bw": "Đen trắng",
+      "fade": "Phai",
+      "night": "Đêm",
+      "instant": "Instant",
+      "food": "Đồ ăn",
+      "custom": "Tùy chỉnh",
+      "all": "Tất cả"
+    }
   },
   "crop": {
     "aspect": "Tỉ lệ",
@@ -96,6 +161,10 @@
     "LOAD_FAILED": "Không tải được ảnh. Thử file hoặc định dạng khác.",
     "APPLY_FAILED": "Không áp dụng được thay đổi.",
     "ENCODE_FAILED": "Không mã hóa được ảnh.",
-    "NOT_AN_IMAGE": "Vui lòng chọn file ảnh hợp lệ."
+    "NOT_AN_IMAGE": "Vui lòng chọn file ảnh hợp lệ.",
+    "LUT_PREVIEW_FAILED": "Không cập nhật được xem trước LUT.",
+    "LUT_IMPORT_FAILED": "Không nhập được file LUT này.",
+    "LUT_MATCH_FAILED": "Không tạo được LUT match từ ảnh đó.",
+    "LUT_EXPORT_EMPTY": "Hãy chọn LUT trước khi xuất .cube."
   }
 }

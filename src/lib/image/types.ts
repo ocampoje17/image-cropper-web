@@ -9,7 +9,7 @@ export type OutputFormat =
 
 export type FillMode = 'transparent' | 'solid'
 
-export type ActiveTool = 'crop' | 'resize' | 'compress' | 'convert'
+export type ActiveTool = 'crop' | 'resize' | 'compress' | 'convert' | 'lut'
 
 export interface ImageMeta {
   id: string

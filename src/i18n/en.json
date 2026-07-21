@@ -1,7 +1,7 @@
 {
   "app": {
     "title": "Image Cropper",
-    "tagline": "Crop, resize, compress & convert — entirely in your browser",
+    "tagline": "Crop, resize, compress, convert & color LUT — entirely in your browser",
     "privacy": "Your images never leave this device. All processing is client-side.",
     "github": "GitHub"
   },
@@ -29,7 +29,72 @@
     "crop": "Crop",
     "resize": "Resize",
     "compress": "Compress",
-    "convert": "Convert"
+    "convert": "Convert",
+    "lut": "LUT"
+  },
+  "lut": {
+    "title": "Color LUT",
+    "hint": "Pick a look — switching presets replaces the grade (no stacking). Adjust strength, then Apply.",
+    "search": "Search looks…",
+    "none": "Original",
+    "amount": "Strength",
+    "amountPerLayer": "Strength is per layer in Advanced mode.",
+    "advancedLayers": "Advanced layers",
+    "layer": "Layer {{n}}",
+    "addLayer": "Add layer",
+    "apply": "Apply LUT",
+    "previewing": "Updating preview…",
+    "backend": "GPU: {{backend}}",
+    "importHald": "Import Hald CLUT image",
+    "importCube": "Import .cube file",
+    "matchImage": "Match colors from image…",
+    "exportCube": "Export merged .cube",
+    "importing": "Importing LUT…",
+    "matching": "Building match LUT…",
+    "filterCategory": "Filter by category",
+    "library": "LUT library",
+    "presetCount": "{{count}} looks",
+    "totalBuiltIn": "{{count}} built-in",
+    "emptyRecipes": "Could not load built-in LUTs. Try reloading the page.",
+    "emptyFilter": "No looks in this filter. Choose “All” or another category.",
+    "moveUp": "Move layer up",
+    "moveDown": "Move layer down",
+    "matchMode": "Color match mode",
+    "matchReinhard": "Reinhard",
+    "matchHistogram": "Histogram",
+    "matchModeHint": "Used when matching colors from a reference image.",
+    "fx": {
+      "title": "Film FX",
+      "grain": "Grain",
+      "grainSize": "Grain size",
+      "halation": "Halation",
+      "halationRadius": "Halation radius",
+      "bloom": "Bloom",
+      "bloomRadius": "Bloom radius",
+      "bloomThreshold": "Bloom threshold"
+    },
+    "categories": {
+      "featured": "Featured",
+      "recent": "Recent",
+      "favorites": "Favorites",
+      "neutral": "Neutral",
+      "cinematic": "Cinematic",
+      "film": "Film",
+      "vintage": "Vintage",
+      "warm": "Warm",
+      "cool": "Cool",
+      "portrait": "Portrait",
+      "landscape": "Landscape",
+      "moody": "Moody",
+      "vibrant": "Vibrant",
+      "bw": "B&W",
+      "fade": "Fade",
+      "night": "Night",
+      "instant": "Instant",
+      "food": "Food",
+      "custom": "Custom",
+      "all": "All"
+    }
   },
   "crop": {
     "aspect": "Aspect ratio",
@@ -96,6 +161,10 @@
     "LOAD_FAILED": "Could not load this image. Try another file or format.",
     "APPLY_FAILED": "Could not apply changes.",
     "ENCODE_FAILED": "Could not encode the image.",
-    "NOT_AN_IMAGE": "Please select a valid image file."
+    "NOT_AN_IMAGE": "Please select a valid image file.",
+    "LUT_PREVIEW_FAILED": "Could not update LUT preview.",
+    "LUT_IMPORT_FAILED": "Could not import this LUT file.",
+    "LUT_MATCH_FAILED": "Could not build a color-match LUT from that image.",
+    "LUT_EXPORT_EMPTY": "Select a LUT before exporting .cube."
   }
 }

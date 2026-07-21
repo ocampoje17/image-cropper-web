@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "homepage": "https://image-cropper.laychu.com",
-  "description": "Client-side image cropper, resizer, compressor and converter",
+  "description": "Client-side image cropper, resizer, compressor, converter and LUT color grading",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
